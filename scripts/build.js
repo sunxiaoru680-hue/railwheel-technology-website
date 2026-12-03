@@ -2,6 +2,7 @@ import { mkdir, rm, writeFile, copyFile, cp } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { brakeDiscsBlog } from "./brake-discs-blog.js";
+import { axleboxSealsBlog } from "./axlebox-seals-blog.js";
 import { africaDeliveryBlog } from "./africa-delivery-blog.js";
 import { brakeHoseBlog } from "./brake-hose-blog.js";
 import { sideFrameBlog } from "./side-frame-blog.js";
@@ -431,6 +432,7 @@ blogs.unshift(bogieSuspensionBlog);
 blogs.unshift(...[...gangwayArticles, ...componentArticles].map((article) => ({ ...article, date: article.date || "2026-11-14", technicalSeries: true })));
 blogs.unshift(brakeDiscsBlog);
 blogs.unshift(africaDeliveryBlog);
+blogs.unshift(axleboxSealsBlog);
 
 function esc(value) {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
@@ -1312,6 +1314,16 @@ for (const blog of blogs) {
     addPage(`news/${blog.slug}/index.html`, layout({ title: `${blog.title} | Railwheel China`, description: blog.summary, path: url, active: "News", schemas: [{ ...articleSchema(blog), image: `${siteUrl}${blog.image}`, datePublished: blog.date, dateModified: blog.date, articleSection: blog.category }, breadcrumbSchema([{ name: "Home", url: "/" }, { name: "News", url: "/news/" }, { name: blog.title, url }])], body: `${pageHero(blog.title, blog.summary, blog.title)}<section><div class="container article"><p><time datetime="${blog.date}">November 26, 2026</time> · Company news</p>${blog.body}</div></section>` }));
     continue;
   }
+  if (blog === axleboxSealsBlog) {
+    const pagePath = `/news/${blog.slug}/`;
+    addPage(`news/${blog.slug}/index.html`, layout({
+      title: blog.metaTitle, description: blog.summary, path: pagePath, active: "News",
+      schemas: [{ ...articleSchema(blog), datePublished: blog.date, dateModified: blog.date },
+        { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: blog.faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) }],
+      body: `${pageHero(blog.title, blog.summary, blog.title)}<section><div class="container article"><p>Published <time datetime="${blog.date}">December 3, 2026</time></p>${blog.body}<div class="cta-row"><a class="btn btn-primary" href="/contact/#quote">Request an Axlebox Seal Kit Quote</a></div><h2>Frequently asked questions</h2>${blog.faqs.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join("")}</div></section>`
+    }));
+    continue;
+  }
   if (blog === brakeDiscsBlog) {
     const pagePath = `/news/${blog.slug}/`;
     addPage(`news/${blog.slug}/index.html`, layout({
@@ -1907,7 +1919,7 @@ async function main() {
   }
   const urls = pages.filter((page) => !page.filePath.startsWith("technical-blog/")).map((page) => {
     const loc = page.filePath === "index.html" ? `${siteUrl}/` : `${siteUrl}/${page.filePath.replace(/index\.html$/, "")}`;
-    const datedArticle = [africaDeliveryBlog, brakeDiscsBlog, ...gangwayArticles, ...componentArticles].find((article) => page.filePath === `news/${article.slug}/index.html`);
+    const datedArticle = [axleboxSealsBlog, africaDeliveryBlog, brakeDiscsBlog, ...gangwayArticles, ...componentArticles].find((article) => page.filePath === `news/${article.slug}/index.html`);
     const lastModified = datedArticle ? `<lastmod>${datedArticle.date || "2026-11-14"}</lastmod>` : "";
     const reviewed = page.filePath.startsWith("railway-wheel-applications/") || ["products/wheelsets/index.html", "products/bus-articulated-bellows/index.html"].includes(page.filePath) || [...Object.keys(procurementGuides), ...Object.keys(articleAdditions)].some(route => `${route.slice(1)}index.html` === page.filePath);
     return `  <url><loc>${loc}</loc>${reviewed ? "<lastmod>2026-11-21</lastmod>" : lastModified}<changefreq>weekly</changefreq><priority>${page.filePath === "index.html" ? "1.0" : "0.8"}</priority></url>`;
