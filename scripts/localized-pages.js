@@ -30,7 +30,7 @@ export function languageLinks(basePath, current = "en") {
   return `<nav class="language-bar" aria-label="Languages"><div class="container"><a lang="en" hreflang="en" href="${basePath}" ${current === "en" ? 'aria-current="page"' : ""}>English</a>${Object.entries(locales).map(([code, t]) => `<a lang="${code}" hreflang="${code}" href="/${code}${basePath}" ${current === code ? 'aria-current="page"' : ""}>${t.name}</a>`).join("")}</div></nav>`;
 }
 
-export function localizedPages({ addPage, layout, esc, company, contact, breadcrumbSchema }) {
+export function localizedPages({ addPage, layout, esc, company, contact, breadcrumbSchema, inquiryForm }) {
   for (const [code, t] of Object.entries(locales)) {
     const root = `/${code}/`;
     const links = `<div class="seo-link-row"><a href="/quality-control/" lang="en">${t.quality} (English)</a><a href="/manufacturing-capability/" lang="en">${t.capability} (English)</a><a href="${root}contact/">${t.request}</a></div>`;
@@ -41,7 +41,7 @@ export function localizedPages({ addPage, layout, esc, company, contact, breadcr
       `<section class="localized-hero"><img src="/assets/railway-wheel-manufacturing.webp" alt="${t.products[0]}" width="1800" height="1013" fetchpriority="high"><div class="container"><h1>${t.headline}</h1><p>${t.intro}</p><a class="btn btn-primary" href="${root}products/">${t.nav[2]}</a> <a class="btn btn-light" href="${root}contact/">${t.request}</a></div></section><section><div class="container article"><h2>${t.nav[1]}</h2><p>${t.about}</p>${technical}</div></section>`,
       `<section><div class="container article"><h1>${t.nav[1]} | Railwheel</h1><p>${t.about}</p><p>${t.intro}</p>${technical}</div></section>`,
       `<section><div class="container"><h1>${t.nav[2]} | Railwheel</h1><p>${t.intro}</p>${cards}<div class="article">${technical}</div></div></section>`,
-      `<section><div class="container article"><h1>${t.nav[3]} | Railwheel</h1>${contactBlock}<h2>${t.technical}</h2><p>${t.buying}</p></div></section>`
+      `<section><div class="container"><a class="btn btn-primary inquiry-jump" href="#quote">${t.request}</a><div class="grid grid-2"><article class="article"><h1>${t.nav[3]} | Railwheel</h1>${contactBlock}<h2>${t.technical}</h2><p>${t.buying}</p></article>${inquiryForm("", { heading: t.request, submit: t.request, pending: t.request, privacy: t.note, privacyLink: "Privacy", alt: `${t.note} <a href="mailto:${contact.email}">${contact.email}</a> · <a href="https://wa.me/${contact.whatsapp}">WhatsApp</a>` })}</div></div></section>`
     ];
     for (const [i, basePath] of corePaths.entries()) {
       const pagePath = `/${code}${basePath}`;

@@ -222,3 +222,34 @@ for (const file of htmlFiles) {
   }
 }
 console.log(`Checked all local image references across ${htmlFiles.length} pages and company-photo sections.`);
+for (const required of ["dist/404.html", "dist/favicon.ico", "dist/inquiry.js", "dist/site.js", "dist/privacy/index.html", "dist/site-map/index.html"]) {
+  await stat(required);
+}
+let mailtoForms = 0;
+let inquiryForms = 0;
+for (const file of htmlFiles) {
+  const html = await readFile(file, "utf8");
+  if (html.includes('action="mailto:')) mailtoForms += 1;
+  if (html.includes('class="form inquiry-form"')) inquiryForms += 1;
+  if (html.includes("Common buyer keywords")) throw new Error(`Visible SEO phrase remains: ${file}`);
+  if (html.includes("AI-generated")) throw new Error(`Visible AI-generated label remains: ${file}`);
+  if (html.includes("schema.org/InStock")) throw new Error(`Unsupported InStock claim: ${file}`);
+  if (html.includes("Ltd..")) throw new Error(`Footer punctuation error: ${file}`);
+  if (html.includes("| Railwheel | Railwheel")) throw new Error(`Duplicate brand suffix: ${file}`);
+  if (!html.includes("data-menu-toggle") || !html.includes('src="/site.js"')) throw new Error(`Missing mobile navigation assets: ${file}`);
+}
+if (mailtoForms) throw new Error(`Mailto inquiry forms remain: ${mailtoForms}`);
+if (inquiryForms < 200) throw new Error(`Expected website inquiry forms, found ${inquiryForms}`);
+for (const slug of ["railway-wheels", "wheelsets", "axles", "bogies-truck-assemblies", "brake-shoes", "brake-hoses", "gangways", "railway-springs"]) {
+  const html = await readFile(`dist/products/${slug}/index.html`, "utf8");
+  const selected = html.match(/<option selected>([^<]+)<\/option>/);
+  if (!selected) throw new Error(`Missing selected inquiry product: ${slug}`);
+  if (slug !== "railway-wheels" && selected[1] === "Railway Wheel") throw new Error(`Inquiry product defaulted to Railway Wheel on ${slug}`);
+}
+const homeAfterFixes = await readFile("dist/index.html", "utf8");
+if (!homeAfterFixes.includes("/news/railwheel-wheel-order-delivery-africa/") || !homeAfterFixes.includes("/railway-products/") || !homeAfterFixes.includes("/site-map/")) {
+  throw new Error("Homepage is missing delivery news or crawlable hub links");
+}
+const sitemapXml = await readFile("dist/sitemap.xml", "utf8");
+if (!sitemapXml.includes("/privacy/") || !sitemapXml.includes("/site-map/")) throw new Error("Sitemap missing privacy or site map");
+console.log(`Verified inquiry forms, mobile navigation, privacy, 404, favicon and trust checks across ${htmlFiles.length} pages.`);
